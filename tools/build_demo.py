@@ -17,7 +17,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = r"D:\MollyPaw Agent\frontend"
 DST = os.path.join(ROOT, "demo")
-FILES = ["style.css", "marked.min.js", "app.js"]
+FILES = ["style.css", "marked.min.js", "app.js", "feature.png"]
 
 # 站点文案里的平台口径：只支持 Windows。演示数据里不许出现别的系统。
 PROVIDERS = ["deepseek", "kimi", "qwen", "custom"]
@@ -176,10 +176,12 @@ MOCK = r"""
     } else if (path.indexOf('/api/conversations') === 0) {
       payload = { ok: true, conversations: CONVS };
     } else if (path.indexOf('/api/version') === 0) {
-      payload = { ok: true, version: '0.0.0.2.1' };
+      payload = { ok: true, version: '0.0.0.2.2' };
+    } else if (path.indexOf('/api/release-intro') === 0) {
+      payload = { ok: true, version: '0.0.0.2.2', show: false, pet_animated: true };
     } else if (path.indexOf('/api/update/check') === 0) {
       // 演示页永远不弹更新弹窗（真弹了会挡在正中间，把 demo 毁掉）
-      payload = { ok: true, available: false, current: '0.0.0.2.1', latest: '0.0.0.2.1' };
+      payload = { ok: true, available: false, current: '0.0.0.2.2', latest: '0.0.0.2.2' };
     } else if (path.indexOf('/api/relay/') === 0) {
       // 远程互联面板在演示里只是个样子，别让它报错
       payload = { ok: true, running: false, connected: false, state: 'stopped',
@@ -322,9 +324,7 @@ def main():
         print("找不到前端目录: %s" % SRC)
         return 1
 
-    if os.path.isdir(DST):
-        shutil.rmtree(DST)
-    os.makedirs(DST)
+    os.makedirs(DST, exist_ok=True)
 
     for name in FILES:
         shutil.copy2(os.path.join(SRC, name), os.path.join(DST, name))
@@ -340,6 +340,7 @@ def main():
 
     with open(os.path.join(SRC, "index.html"), encoding="utf-8") as f:
         html = f.read()
+    html = html.replace('href="style.css"', 'href="style.css?v=0.0.0.2.2"').replace('src="app.js"', 'src="app.js?v=0.0.0.2.2"')
 
     # 演示横幅样式 + mock 在 app.js 之前跑 → 都插到 </head> 前
     html = html.replace("</head>", "<style>%s</style>\n%s\n</head>" % (DEMO_CSS, MOCK), 1)

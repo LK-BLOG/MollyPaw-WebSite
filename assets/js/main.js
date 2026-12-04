@@ -286,7 +286,7 @@
       setVer('size', asset ? fmtSize(asset.size) : '');
       setVer('assets', asset ? asset.name : '');
     } else {
-      setVer('name', 'Beta 0.0.0.1.5');
+      setVer('name', 'MollyPaw 0.0.0.2.2');
       setVer('date', '');
       setVer('size', '');
     }
@@ -740,7 +740,7 @@
 
   function applyPet(state, animate) {
     if (!petImg || !state) return;
-    var src = 'assets/pet/' + state.key + '.png';
+    var src = 'assets/pet/' + state.key + (state.key === 'sleep' ? '.png?v=0.0.0.2.2' : '.gif');
     if (petImg.getAttribute('src') !== src) {
       if (animate) {
         petImg.classList.add('swap');

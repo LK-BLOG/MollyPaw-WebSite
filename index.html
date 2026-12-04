@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="assets/shots/app-chat.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="assets/pet/idle.png">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="preload" as="image" href="assets/pet/idle.gif">
+<link rel="stylesheet" href="assets/css/style.css?v=0.0.0.2.2">
 <!-- 首屏渲染前定好模式，避免闪一下 -->
 <script>
 (function () {
@@ -88,7 +88,7 @@
     <div class="wrap hero-inner">
       <div class="hero-copy">
         <span class="pill">
-          <span class="pill-dot"></span> <span class="ver-name" data-ver="name">Beta 0.0.0.1.5</span>
+          <span class="pill-dot"></span> <span class="ver-name" data-ver="name">MollyPaw 0.0.0.2.2</span>
           <span class="ver-sep">·</span> <span class="ver-date" data-ver="date"></span>
           <span class="ver-sep">·</span> 开源 GPLv3
         </span>
@@ -141,7 +141,7 @@
       <div class="hero-stage">
         <div class="pet-card" id="heroPetCard">
           <div class="pet-halo" aria-hidden="true"></div>
-          <img id="heroPet" class="pet-img" src="assets/pet/idle.png" alt="MollyPaw 桌面宠物：摩尼" width="512" height="512">
+          <img id="heroPet" class="pet-img" src="assets/pet/idle.gif" alt="MollyPaw 像素桌宠：白毛、奶茶色块的摩尼" width="192" height="208">
           <div class="pet-chip" id="heroChip"><span class="dot"></span> 摩尼正在待命</div>
         </div>
         <div class="stage-badge stage-badge-a">桌面宠物</div>
@@ -200,7 +200,7 @@
               <svg class="ico-fill" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="4.9" ry="4.2"/><ellipse cx="5.6" cy="9.4" rx="2.2" ry="2.6"/><ellipse cx="12" cy="7.4" rx="2.2" ry="2.6"/><ellipse cx="18.4" cy="9.4" rx="2.2" ry="2.6"/></svg>
             </div>
             <h3>一只小泰迪陪着你</h3>
-            <p>它叫摩尼。你让它干活它会翻书用功，出错它会哭给你看，你不理它它就趴下睡觉。桌面上的活宠物。</p>
+            <p>它叫摩尼。白毛、奶茶色块的新像素形象，会眨眼、挥爪、跑动和跳跃；干活、等待审批、请求失败都有对应动作。</p>
           </article>
           <article class="card reveal">
             <div class="card-ico">
@@ -540,6 +540,7 @@
       <div class="only-lite">
         <div class="plain-card reveal install-card">
           <h3>下载之后怎么弄？</h3>
+          <p>内置自动更新：每次启动会检查新版，也能在「设置 → 关于与更新」手动检查。确认下载后，点「重启并安装」。远程互联目前暂停提供。</p>
           <ol class="install-steps">
             <li>下载好之后，桌面上会多一个 <strong>MollyPaw</strong> 图标。双击它，软件就开了。</li>
             <li>Windows 可能弹「已保护你的电脑」。点「<strong>更多信息</strong>」→「<strong>仍要运行</strong>」。这是因为没买微软的签名证书，不是病毒。</li>
@@ -641,30 +642,30 @@
         <span class="eyebrow">桌面宠物</span>
         <h2 class="only-lite">摩尼会<em>替 AI 表达心情</em></h2>
         <h2 class="only-dev">摩尼会<em>替 Agent 表达情绪</em></h2>
-        <p class="only-lite">它现在在干什么，你不用看那些看不懂的字，看一眼小狗就知道了。点下面四张卡片试试。</p>
+        <p class="only-lite">点下面四张卡片看看它的状态。桌面端单击挥爪、双击跳跃，拖动时还会跑起来。</p>
         <p class="only-dev">主进程维护状态，宠物进程每秒轮询一次 —— 它在干嘛，你看一眼就知道。</p>
       </header>
 
       <div class="pet-grid" id="petGrid">
         <button class="pet-card-sm reveal" data-state="idle" data-chip="摩尼正在待命">
-          <img src="assets/pet/idle.png" alt="摩尼：待命状态" loading="lazy" width="512" height="512">
+          <img src="assets/pet/idle.gif" alt="摩尼：待命眨眼" loading="lazy" width="192" height="208">
           <h3>idle · 待命</h3>
-          <p>没在干活，摇着尾巴等你开口。</p>
+          <p>没在干活，眨眨眼等你开口。</p>
         </button>
         <button class="pet-card-sm reveal" data-state="work" data-chip="摩尼正在干活">
-          <img src="assets/pet/work.png" alt="摩尼：工作状态" loading="lazy" width="512" height="512">
+          <img src="assets/pet/work.gif" alt="摩尼：工作状态" loading="lazy" width="192" height="208">
           <h3>work · 干活</h3>
           <p class="only-lite">它正在帮你做事，别打扰。</p>
           <p class="only-dev">Agent 正在跑工具、调模型、思考中。</p>
         </button>
         <button class="pet-card-sm reveal" data-state="cry" data-chip="摩尼出问题了">
-          <img src="assets/pet/cry.png" alt="摩尼：出错状态" loading="lazy" width="512" height="512">
+          <img src="assets/pet/cry.gif" alt="摩尼：报错垂头" loading="lazy" width="192" height="208">
           <h3>cry · 出错</h3>
           <p class="only-lite">出问题了。它比你还急，去看看提示。</p>
           <p class="only-dev">报错了。它比你还急，赶紧看看日志。</p>
         </button>
         <button class="pet-card-sm reveal" data-state="sleep" data-chip="摩尼睡着了">
-          <img src="assets/pet/sleep.png" alt="摩尼：睡眠状态" loading="lazy" width="512" height="512">
+          <img src="assets/pet/sleep.png?v=0.0.0.2.2" alt="摩尼：闭眼休息" loading="lazy" width="192" height="208">
           <h3>sleep · 睡觉</h3>
           <p>你不管它的时候，它自己找个角落眯着。</p>
         </button>
@@ -761,8 +762,8 @@
           </article>
           <article class="road-item todo reveal">
             <span class="road-badge">排队中</span>
-            <h3>手机端</h3>
-            <p>现在只有电脑版。手机版还没排上，别催。</p>
+            <h3>手机互联 · 暂停</h3>
+            <p>远程互联暂时停用，桌面端入口已置灰。当前版本请使用 Windows 客户端。</p>
           </article>
         </div>
       </div>
@@ -770,8 +771,8 @@
       <div class="only-dev">
         <header class="sec-head">
           <span class="eyebrow">路线图</span>
-          <h2>四个里程碑，<em>全绿</em></h2>
-          <p>Beta 0.0.0.1.5 已经全部落地，剩下的都是增量。</p>
+          <h2>桌面能力，<em>持续完善</em></h2>
+          <p>0.0.0.2.2 更新设置页、工具进度和像素桌宠；远程互联暂停提供。</p>
         </header>
         <div class="road">
           <article class="road-item done reveal">
@@ -900,7 +901,7 @@
   <!-- ══════════ CTA ══════════ -->
   <section class="cta-band">
     <div class="wrap cta-inner">
-      <img class="cta-pet" src="assets/pet/idle.png" alt="" aria-hidden="true" loading="lazy" width="512" height="512">
+      <img class="cta-pet" src="assets/pet/idle.png?v=0.0.0.2.2" alt="" aria-hidden="true" loading="lazy" width="192" height="208">
       <h2 class="only-lite">先下下来，试十分钟</h2>
       <h2 class="only-dev">把它抱回家吧</h2>
       <p class="only-lite">不好用删掉就行，不花钱、不注册、不留东西。</p>
@@ -965,6 +966,6 @@
 
 <div class="mode-toast" id="modeToast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js?v=0.0.0.2.2" defer></script>
 </body>
 </html>

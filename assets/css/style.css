@@ -621,15 +621,15 @@ code { font-family: var(--mono); font-size: .9em; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .pet-img {
-  width: 78%; image-rendering: auto;
+  width: 78%; image-rendering: pixelated;
   filter: drop-shadow(0 18px 26px rgba(107, 66, 38, .26));
   animation: bob 4.2s ease-in-out infinite;
   transition: opacity .28s var(--ease), transform .28s var(--ease);
 }
 .pet-img.swap { opacity: 0; transform: scale(.94); }
 @keyframes bob {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50%      { transform: translateY(-14px) rotate(1deg); }
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
 }
 
 .pet-chip {
@@ -777,6 +777,7 @@ code { font-family: var(--mono); font-size: .9em; }
   transition: transform .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
 }
 .pet-card-sm img {
+  image-rendering: pixelated;
   width: 100%; max-width: 170px; margin: 0 auto 6px;
   filter: drop-shadow(0 12px 18px rgba(107, 66, 38, .2));
   transition: transform .35s var(--ease);

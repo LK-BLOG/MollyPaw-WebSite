@@ -76,6 +76,8 @@ MOCK = r"""
       ok: true, supported: true, currency: 'CNY', balance: 12.83,
       balances: [{ currency: 'CNY', balance: 12.83 }, { currency: 'USD', balance: 1.76 }]
     };
+    else if (path.indexOf('/api/version') === 0) payload = { ok: true, version: '0.0.0.2.2' };
+    else if (path.indexOf('/api/release-intro') === 0) payload = { ok: true, show: false, version: '0.0.0.2.2' };
     else if (path.indexOf('/api/models') === 0) payload = {
       ok: true, models: ['deepseek-flash']
     };
@@ -154,6 +156,7 @@ WELCOME_DRIVER = """
 def shoot(browser, url, out_png, size):
     subprocess.run([
         browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+        "--user-data-dir=%s" % os.path.join(WORK, "browser-profile"),
         "--force-device-scale-factor=2",
         "--window-size=%s" % size,
         "--virtual-time-budget=8000",
@@ -172,7 +175,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
 
     # 真实前端的静态资源
-    for name in ("style.css", "marked.min.js", "app.js"):
+    for name in ("style.css", "marked.min.js", "app.js", "feature.png"):
         shutil.copy2(os.path.join(SRC, name), os.path.join(WORK, name))
 
     browser = find_browser()

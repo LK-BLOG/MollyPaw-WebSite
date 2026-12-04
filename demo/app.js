@@ -19,6 +19,34 @@
   // ---- i18n Translations ----
   var translations = {
     en: {
+      settings_about: "Updates",
+      about_version: "Current version",
+      about_auto_update: "Automatic updates, built in",
+      about_update_description: "MollyPaw checks for updates on startup. Review what's changed, confirm the download, then choose Restart & install when it is ready.",
+      about_check: "Check for updates",
+      about_checking: "Checking…",
+      about_current: "No newer version is available.",
+      about_available: "A new version is available: v",
+      about_failed: "Could not check for updates. Try again.",
+      about_data: "Updates keep your settings, conversations, and memories.",
+      release_updates: "Automatic updates are built in",
+      release_updates_desc: "Checked on startup, or manually in Settings → Updates.",
+      release_title: "A fresh face. A smoother flow.",
+      release_lead: "Your familiar companion, with fewer interruptions.",
+      release_settings: "Settings, reorganized",
+      release_settings_desc: "Clear categories. Advanced parameters when you need them.",
+      release_tools: "Visible tool progress",
+      release_tools_desc: "Tool calls, results, and approval requests arrive as they happen.",
+      release_pet: "Molly comes to life",
+      release_pet_desc: "New poses for working, waiting, and interacting.",
+      release_start: "Let's go",
+      release_save_error: "Could not save. Try again.",
+      settings_permissions: "Permissions",
+      settings_sleep: "Sleep",
+      settings_model_intro: "Connect your model. MollyPaw takes it from here.",
+      settings_permissions_intro: "Choose when MollyPaw needs to ask first.",
+      settings_advanced: "Advanced parameters",
+      settings_context: "Context window",
       max_tokens_label: "Max output tokens",
       max_tokens_ph: "Leave empty = let the server decide (recommended)",
       max_tokens_hint: "Empty is safest. If set, it must be below the model's context limit or the API returns 400.",
@@ -56,6 +84,7 @@
       stopping: "Stopping...",
       stopped: "Stopped.",
       stop_failed: "Could not stop: ",
+      stop_timeout: "Stop was sent, but the round is still winding down. Send a new message or press stop again.",
       busy_hint: "Another round is still running. Stop it first.",
       live: "Live",
       polling: "Polling",
@@ -87,6 +116,7 @@
       relay_direct: "Direct",
       relay_pair_guard: "Turn on remote access first and wait until it says Connected, then add a device. A pairing code generated while the relay is offline is dead.",
       relay_title: "Remote Access",
+      relay_paused: "Remote · paused",
       relay_desc: "Connect your phone to this computer over an encrypted channel.",
       relay_enable: "Enable remote access",
       relay_url: "Relay address",
@@ -188,6 +218,34 @@
       conv_delete: "Delete",
     },
     zh: {
+      settings_about: "关于与更新",
+      about_version: "当前版本",
+      about_auto_update: "内置自动更新",
+      about_update_description: "每次启动会自动检查新版。发现更新后先展示更新内容，由你确认下载；下载完成再点「重启并安装」。",
+      about_check: "检查更新",
+      about_checking: "正在检查…",
+      about_current: "当前没有可用的新版本。",
+      about_available: "发现新版本：v",
+      about_failed: "检查失败，请重试。",
+      about_data: "更新保留你的设置、对话和记忆。",
+      release_updates: "自动更新，已经内置",
+      release_updates_desc: "启动时自动检查，也可在设置的「关于与更新」中手动检查。",
+      release_title: "新面貌，更顺手。",
+      release_lead: "熟悉的陪伴，少一点打扰。",
+      release_settings: "设置，重新整理",
+      release_settings_desc: "分类更清楚，高级参数按需展开。",
+      release_tools: "工具进度，看得见",
+      release_tools_desc: "调用、结果和审批通知都能及时显示。",
+      release_pet: "Molly，动起来",
+      release_pet_desc: "用新的姿态回应工作、等待和互动。",
+      release_start: "开始使用",
+      release_save_error: "未能保存，请重试。",
+      settings_permissions: "权限",
+      settings_sleep: "睡眠",
+      settings_model_intro: "连接你常用的模型，其他交给 MollyPaw。",
+      settings_permissions_intro: "决定 MollyPaw 什么时候需要先问你。",
+      settings_advanced: "高级参数",
+      settings_context: "上下文窗口",
       max_tokens_label: "最大输出 tokens",
       max_tokens_ph: "留空 = 由服务端决定（推荐）",
       max_tokens_hint: "留空最安全。填了就必须小于模型上下文上限，否则上游会报 400。",
@@ -278,10 +336,12 @@
       relay_direct: "直连",
       relay_pair_guard: "先点上面的「开启远程互联」，等状态变成「已连接」，再添加设备。中继没连上时生成的配对码是死的。",
       relay_title: "远程互联",
+      relay_paused: "远程互联 · 暂停",
       relay_url: "中继地址",
       stop: "停止",
       stop_failed: "停不下来：",
       stopped: "已停止。",
+      stop_timeout: "停止请求已发出，但这一轮还在收尾。可以继续发消息，或者再点一次停止。",
       stopping: "正在停...",
       new_chat: "\u65B0\u5EFA\u5BF9\u8BDD",
       no_conversations: "\u8FD8\u6CA1\u6709\u5BF9\u8BDD\u8BB0\u5F55",
@@ -1073,6 +1133,8 @@
           } catch (e) {
             streamingEl.textContent = text;
           }
+        } else {
+          bubble.remove();
         }
       }
       streamingEl = null;
@@ -1083,6 +1145,19 @@
   }
 
   // 停止按钮：真的中断，不是摆设
+  //
+  // **为什么要有兜底计时器**：
+  // 停止请求是 fire-and-forget，真正的"停下来了"信号是后端推回来的
+  // _onChatResult 事件（走 /api/events 轮询）。
+  // 但如果那一轮卡在某个不可中断的地方（老版本的 TLS 握手、provider 的
+  // 非流式请求），事件永远不会来 —— 界面就永远卡在"正在停"，
+  // 用户只能退出重进（这正是反馈里说的）。
+  //
+  // 所以：点停止之后最多等 STOP_ACK_TIMEOUT 毫秒；事件没来就自己把 UI 恢复，
+  // 并提示"可能还在收尾"。后端那一轮继续跑着，用户可以再点一次停止。
+  var STOP_ACK_TIMEOUT = 8000;
+  var stopFallbackTimer = null;
+
   function stopChat() {
     var btn = document.getElementById("stop-btn");
     if (btn) {
@@ -1090,6 +1165,21 @@
       btn.disabled = true;
       btn.classList.add("stopping");
     }
+    if (stopFallbackTimer) {
+      clearTimeout(stopFallbackTimer);
+      stopFallbackTimer = null;
+    }
+    stopFallbackTimer = setTimeout(function () {
+      stopFallbackTimer = null;
+      // 还没收到 _onChatResult —— 自己把界面拉回可用状态。
+      if (!isLoading) return;
+      finishStreaming(streamingRaw);
+      setLoading(false);
+      appendMessage("error", t("stop_timeout"));
+      /* focus disabled in demo */;
+      refreshBgNotice();
+    }, STOP_ACK_TIMEOUT);
+
     postAPI("/api/stop", { by: "local" }).then(function (res) {
       if (!res.ok) {
         // 停不下来就告诉用户，别假装停了
@@ -1098,6 +1188,13 @@
     }).catch(function () {});
   }
   window.stopChat = stopChat;
+
+  function clearStopFallback() {
+    if (stopFallbackTimer) {
+      clearTimeout(stopFallbackTimer);
+      stopFallbackTimer = null;
+    }
+  }
 
   // ---- 后台进程提示 ----
   // 点停止不等于杀掉命令：命令被转进后台继续跑（agent/process_manager.py）。
@@ -1191,6 +1288,8 @@
       return;
     }
 
+    // A failed or timed-out turn must never lend its bubble to the next turn.
+    finishStreaming(streamingRaw);
     appendMessage("user", text);
     userInput.value = "";
     autoResize();
@@ -1212,8 +1311,10 @@
       setTimeout(refreshBgNotice, 800);
     };
 
-    window._onChatResult = function (result) {
+    var onChatResult = window._onChatResult = function (result) {
       hideTyping();
+      // 后端确认了：这一轮结束了。撤掉兜底计时器（不然它会多弹一条错误）。
+      clearStopFallback();
       if (result.cancelled) {
         // 被停止：保留已经流出来的内容，别再插一个气泡
         if (gotAnyDelta) {
@@ -1228,6 +1329,8 @@
           appendMessage("assistant", result.response, result);
         }
       } else {
+        // Preserve any partial answer, but release this turn's DOM reference.
+        finishStreaming(streamingRaw);
         if (result.error === "busy" || (result.busy)) {
           appendMessage("error", t("busy_hint"));
         } else {
@@ -1252,11 +1355,11 @@
     }).then(function (res) {
       if (res && res.ok === false) {
         // 服务端直接拒了（比如正忙），把它当成结果处理，别一直转圈
-        if (window._onChatResult) window._onChatResult(res);
+        if (window._onChatResult === onChatResult) onChatResult(res);
       }
     }).catch(function (err) {
-      if (window._onChatResult) {
-        window._onChatResult({ ok: false, error: String(err) });
+      if (window._onChatResult === onChatResult) {
+        onChatResult({ ok: false, error: String(err) });
       }
     });
   }
@@ -1432,12 +1535,21 @@
   }
 
   function showSettingsTab(name) {
+    var target = document.querySelector('[data-settings-tab="' + name + '"]');
+    if (!target || target.disabled) return;
+    if ($("cfg-save")) $("cfg-save").hidden = name === "about";
     document.querySelectorAll("[data-settings-tab]").forEach(function (button) {
       button.classList.toggle("active", button.dataset.settingsTab === name);
     });
     document.querySelectorAll("[data-settings-panel]").forEach(function (panel) {
       panel.classList.toggle("active", panel.dataset.settingsPanel === name);
     });
+  }
+
+  function closeSettings() {
+    var sm = $("settings-modal");
+    if (sm) sm.style.display = "none";
+    stopRelayStatusPolling();
   }
 
   function openSettings() {
@@ -1449,7 +1561,6 @@
     showSettingsTab("model");
     getAPI("/api/config");
     loadSleepSettings();
-    if (window.loadRelay) window.loadRelay();
   }
   function fetchModels() {
     var providerId = $("cfg-provider").value;
@@ -1647,10 +1758,7 @@
 
   var settingsClose = $("settings-close");
   if (settingsClose) {
-    settingsClose.addEventListener("click", function () {
-      var sm = $("settings-modal");
-      if (sm) sm.style.display = "none";
-    });
+    settingsClose.addEventListener("click", closeSettings);
   }
 
   var cfgSave = $("cfg-save");
@@ -1670,10 +1778,7 @@
 
   var cfgCancel = $("cfg-cancel");
   if (cfgCancel) {
-    cfgCancel.addEventListener("click", function () {
-      var sm = $("settings-modal");
-      if (sm) sm.style.display = "none";
-    });
+    cfgCancel.addEventListener("click", closeSettings);
   }
 
   // ---- 远程互联面板 ----
@@ -1787,6 +1892,8 @@
                      || state === "starting" || state === "disconnected")) {
       state = "stopped";
     }
+    // connected 是后端对 WS 存活状态的权威判断，状态文字不能和它打架。
+    if (running && st.connected) state = "connected";
 
     if (stateEl) {
       stateEl.textContent = relayStateLabel(state);
@@ -1817,9 +1924,40 @@
     updatePskHint(problems || []);
   }
 
+  var relayStatusTimer = null;
+
+  function stopRelayStatusPolling() {
+    if (relayStatusTimer) {
+      clearInterval(relayStatusTimer);
+      relayStatusTimer = null;
+    }
+  }
+
+  function refreshRelayStatus() {
+    return getAPI("/api/relay/status").then(function (st) {
+      if (st && st.ok !== false) renderRelayStatus(st);
+    }).catch(function () {});
+  }
+
+  function startRelayStatusPolling() {
+    stopRelayStatusPolling();
+    relayStatusTimer = setInterval(function () {
+      var sm = $("settings-modal");
+      // 设置关掉后自动停，别在后台一直打本机接口。
+      if (!sm || sm.style.display !== "flex") {
+        stopRelayStatusPolling();
+        return;
+      }
+      refreshRelayStatus();
+    }, 1000);
+  }
+
   function loadRelay() {
+    var tab = document.querySelector('[data-settings-tab="relay"]');
+    if (!tab || tab.disabled) return;
     getAPI("/api/relay/available").then(function (av) {
       if (!av.available) {
+        stopRelayStatusPolling();
         var box = document.querySelector('[data-settings-panel="relay"]');
         if (box) {
           box.innerHTML = '<p class="relay-intro">远程互联需要额外依赖，请先运行：'
@@ -1827,10 +1965,8 @@
         }
         return;
       }
-      getAPI("/api/relay/status").then(function (st) {
-        if (st && st.ok === false) return;
-        renderRelayStatus(st);
-      });
+      refreshRelayStatus();
+      startRelayStatusPolling();
       getAPI("/api/relay/settings").then(function (s) {
         if (!s || s.ok === false) return;
         var url = s.url || OFFICIAL_RELAY_URL;
@@ -2212,7 +2348,7 @@
   var settingsModal = $("settings-modal");
   if (settingsModal) {
     settingsModal.addEventListener("click", function (e) {
-      if (e.target === settingsModal) settingsModal.style.display = "none";
+      if (e.target === settingsModal) closeSettings();
     });
   }
 
@@ -2387,6 +2523,7 @@
     getAPI("/api/version").then(function (res) {
       if (!res || !res.ok || !res.version) return;
       var label = "MollyPaw Beta " + res.version;
+      if ($("about-version")) $("about-version").textContent = "v" + res.version;
       // 底部那行是 <p class="input-hint" data-i18n="hint">，i18n 键是 hint；
       // 顺手兼容以后可能加的 #version-hint。
       var els = document.querySelectorAll('[data-i18n="hint"], #version-hint');
@@ -2394,16 +2531,71 @@
     }).catch(function () {});
   }
 
-  function checkUpdate() {
-    getAPI("/api/update/check").then(function (info) {
-      if (info && info.ok && info.available) showUpdateModal(info);
+  function checkUpdate(manual) {
+    var button = $("about-check-update");
+    var status = $("about-update-status");
+    if (manual && button) button.disabled = true;
+    if (manual && status) status.textContent = t("about_checking");
+    return getAPI("/api/update/check").then(function (info) {
+      if (!info || !info.ok) throw new Error((info && info.error) || "check failed");
+      if (status) status.removeAttribute("title");
+      if (status) status.textContent = info.available ? t("about_available") + info.latest : t("about_current");
+      if (info && info.ok && info.available) {
+        var intro = $("release-overlay");
+        if (intro && !intro.hidden) pendingUpdateInfo = info;
+        else showUpdateModal(info);
+      }
+    }).catch(function (error) {
+      if (status && manual) { status.textContent = t("about_failed"); status.title = error.message; }
+    }).finally(function () { if (manual && button) button.disabled = false; });
+  }
+  if ($("about-check-update")) $("about-check-update").addEventListener("click", function () { checkUpdate(true); });
+
+  var pendingUpdateInfo = null;
+  var introVersion = null;
+  var introPreviousFocus = null;
+
+  function showReleaseIntro() {
+    return getAPI("/api/release-intro").then(function (info) {
+      var overlay = $("release-overlay");
+      if (!info || !info.ok || !info.show || !overlay) return;
+      introVersion = info.version;
+      if ($("release-pet-feature")) $("release-pet-feature").hidden = !info.pet_animated;
+      introPreviousFocus = document.activeElement;
+      $("release-version").textContent = "v" + info.version;
+      overlay.hidden = false;
+      $("release-dismiss").focus();
     }).catch(function () {});
   }
+
+  function dismissReleaseIntro() {
+    var button = $("release-dismiss");
+    if (!introVersion || !button || button.disabled) return;
+    button.disabled = true;
+    $("release-error").hidden = true;
+    postAPI("/api/release-intro/seen", { version: introVersion }).then(function (info) {
+      if (!info || !info.ok) throw new Error("save failed");
+      $("release-overlay").hidden = true;
+      if (introPreviousFocus && introPreviousFocus.focus) introPreviousFocus.focus();
+      if (pendingUpdateInfo) {
+        showUpdateModal(pendingUpdateInfo);
+        pendingUpdateInfo = null;
+      }
+    }).catch(function () {
+      $("release-error").textContent = t("release_save_error");
+      $("release-error").hidden = false;
+    }).finally(function () { button.disabled = false; });
+  }
+  if ($("release-dismiss")) $("release-dismiss").addEventListener("click", dismissReleaseIntro);
+  if ($("release-overlay")) $("release-overlay").addEventListener("keydown", function (event) {
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); dismissReleaseIntro(); }
+    if (event.key === "Tab") { event.preventDefault(); $("release-dismiss").focus(); }
+  });
 
   loadConversations();
 
   // 启动后延迟 2 秒查更新，别和首屏抢带宽
-  setTimeout(checkUpdate, 2000);
+  showReleaseIntro().finally(function () { setTimeout(checkUpdate, 2000); });
   syncVersionLabel();
   if (userInput) /* focus disabled in demo */;
   // Intercept markdown links to open in system browser

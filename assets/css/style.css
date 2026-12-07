@@ -574,7 +574,9 @@ code { font-family: var(--mono); font-size: .9em; }
   display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; align-items: center;
 }
 
+.hero-inner > * { min-width: 0; }
 .pill {
+  max-width: 100%; overflow-wrap: anywhere;
   display: inline-flex; align-items: center; gap: 9px;
   background: var(--white); border: 1px solid var(--brown-200);
   color: var(--brown-600); font-size: 13.5px; font-weight: 700;
@@ -949,6 +951,8 @@ code { font-family: var(--mono); font-size: .9em; }
 }
 
 @media (max-width: 620px) {
+  .dl-via { white-space: normal; overflow-wrap: anywhere; }
+  li code, p code { overflow-wrap: anywhere; white-space: normal; }
   body { font-size: 15.5px; }
   .wrap { padding: 0 18px; }
   .nav-actions .btn-primary { padding: 9px 16px; font-size: 14px; }

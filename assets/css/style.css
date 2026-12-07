@@ -576,6 +576,17 @@ code { font-family: var(--mono); font-size: .9em; }
   display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; align-items: center;
 }
 
+.release-note { display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; padding: 20px 0; }
+.release-note h2 { margin: 16px 0; font-size: clamp(26px, 4vw, 38px); }
+.release-note header > p, .release-note-muted { color: var(--text-mute); }
+.release-note-body { border-left: 1px solid var(--line-strong); padding: 8px 0 8px 48px; }
+.release-note-body h3 { margin: 0 0 18px; font-size: 24px; }
+.release-note-body p { margin: 0 0 24px; line-height: 1.9; }
+.release-note-body a { display: inline-block; margin-top: 8px; }
+@media (max-width: 620px) {
+  .release-note { grid-template-columns: 1fr; gap: 28px; }
+  .release-note-body { border-left: 0; border-top: 1px solid var(--line-strong); padding: 28px 0 0; }
+}
 .hero-inner > * { min-width: 0; }
 .pill {
   max-width: 100%; overflow-wrap: anywhere;

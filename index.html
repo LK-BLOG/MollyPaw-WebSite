@@ -54,6 +54,8 @@
       <a href="#tryon"><span class="only-lite">先试试</span><span class="only-dev">Demo</span></a>
       <a href="#download">下载</a>
       <a href="#pet">宠物</a>
+      <a href="#start">使用指南</a>
+      <a href="#updates">更新</a>
       <a href="#compare"><span class="only-lite">好在哪</span><span class="only-dev">对比</span></a>
       <a href="#faq">FAQ</a>
       <a class="nav-mode-entry" href="#top" id="navModeEntry">切换：小白版 / 技术版</a>
@@ -635,6 +637,12 @@
     </div>
   </section>
 
+  <section class="section section-alt" id="updates"><div class="wrap">
+    <header class="sec-head"><span class="eyebrow">版本与维护</span><h2>更新记录</h2><p>当前发布版本 Beta 0.0.0.2.2。</p></header>
+    <div class="grid-3"><article class="card"><h3>像素摩尼与工具进度</h3><p>奶茶色块与白毛的新摩尼、工具执行状态展示，以及设置页调整。</p></article><article class="card"><h3>自动更新怎么用</h3><p>启动时自动检查，也可以进入「设置 → 关于与更新」手动检查。确认下载后，选择「重启并安装」。</p></article><article class="card"><h3>远程互联暂停</h3><p>当前版本的远程互联入口灰显，暂不提供手机远程连接。</p></article></div>
+    <p><a href="https://github.com/LK-BLOG/MollyPaw/releases" target="_blank" rel="noopener">全部版本与发行说明 ↗</a> · <a href="https://github.com/LK-BLOG/MollyPaw/issues" target="_blank" rel="noopener">提交问题 ↗</a></p>
+  </div></section>
+
   <!-- ══════════ PET ══════════ -->
   <section class="section" id="pet">
     <div class="wrap">
@@ -642,34 +650,22 @@
         <span class="eyebrow">桌面宠物</span>
         <h2 class="only-lite">摩尼会<em>替 AI 表达心情</em></h2>
         <h2 class="only-dev">摩尼会<em>替 Agent 表达情绪</em></h2>
-        <p class="only-lite">点下面四张卡片看看它的状态。桌面端单击挥爪、双击跳跃，拖动时还会跑起来。</p>
-        <p class="only-dev">主进程维护状态，宠物进程每秒轮询一次 —— 它在干嘛，你看一眼就知道。</p>
+        <p class="only-lite">九组完整像素动画，点击卡片切换首屏预览。桌面端单击挥爪、双击跳跃，拖动时还会跑起来。</p>
+        <p class="only-dev">九组动作与十六个朝向完整展示；工作、等待、检查与出错分别表达不同状态。</p>
       </header>
 
       <div class="pet-grid" id="petGrid">
-        <button class="pet-card-sm reveal" data-state="idle" data-chip="摩尼正在待命">
-          <img src="assets/pet/idle.gif" alt="摩尼：待命眨眼" loading="lazy" width="192" height="208">
-          <h3>idle · 待命</h3>
-          <p>没在干活，眨眨眼等你开口。</p>
-        </button>
-        <button class="pet-card-sm reveal" data-state="work" data-chip="摩尼正在干活">
-          <img src="assets/pet/work.gif" alt="摩尼：工作状态" loading="lazy" width="192" height="208">
-          <h3>work · 干活</h3>
-          <p class="only-lite">它正在帮你做事，别打扰。</p>
-          <p class="only-dev">Agent 正在跑工具、调模型、思考中。</p>
-        </button>
-        <button class="pet-card-sm reveal" data-state="cry" data-chip="摩尼出问题了">
-          <img src="assets/pet/cry.gif" alt="摩尼：报错垂头" loading="lazy" width="192" height="208">
-          <h3>cry · 出错</h3>
-          <p class="only-lite">出问题了。它比你还急，去看看提示。</p>
-          <p class="only-dev">报错了。它比你还急，赶紧看看日志。</p>
-        </button>
-        <button class="pet-card-sm reveal" data-state="sleep" data-chip="摩尼睡着了">
-          <img src="assets/pet/sleep.png?v=0.0.0.2.2" alt="摩尼：闭眼休息" loading="lazy" width="192" height="208">
-          <h3>sleep · 睡觉</h3>
-          <p>你不管它的时候，它自己找个角落眯着。</p>
-        </button>
+        <button class="pet-card-sm reveal" data-state="idle" data-chip="摩尼：待机"><img src="assets/pet/idle.gif" alt="摩尼像素动画：待机" loading="lazy" width="192" height="208"><h3>待机</h3></button>
+        <button class="pet-card-sm reveal" data-state="running-right" data-chip="摩尼：向右跑"><img src="assets/pet/running-right.gif" alt="摩尼像素动画：向右跑" loading="lazy" width="192" height="208"><h3>向右跑</h3></button>
+        <button class="pet-card-sm reveal" data-state="running-left" data-chip="摩尼：向左跑"><img src="assets/pet/running-left.gif" alt="摩尼像素动画：向左跑" loading="lazy" width="192" height="208"><h3>向左跑</h3></button>
+        <button class="pet-card-sm reveal" data-state="waving" data-chip="摩尼：挥爪"><img src="assets/pet/waving.gif" alt="摩尼像素动画：挥爪" loading="lazy" width="192" height="208"><h3>挥爪</h3></button>
+        <button class="pet-card-sm reveal" data-state="jumping" data-chip="摩尼：跳跃"><img src="assets/pet/jumping.gif" alt="摩尼像素动画：跳跃" loading="lazy" width="192" height="208"><h3>跳跃</h3></button>
+        <button class="pet-card-sm reveal" data-state="failed" data-chip="摩尼：出错"><img src="assets/pet/failed.gif" alt="摩尼像素动画：出错" loading="lazy" width="192" height="208"><h3>出错</h3></button>
+        <button class="pet-card-sm reveal" data-state="waiting" data-chip="摩尼：等待"><img src="assets/pet/waiting.gif" alt="摩尼像素动画：等待" loading="lazy" width="192" height="208"><h3>等待</h3></button>
+        <button class="pet-card-sm reveal" data-state="running" data-chip="摩尼：工作"><img src="assets/pet/running.gif" alt="摩尼像素动画：工作" loading="lazy" width="192" height="208"><h3>工作</h3></button>
+        <button class="pet-card-sm reveal" data-state="review" data-chip="摩尼：检查"><img src="assets/pet/review.gif" alt="摩尼像素动画：检查" loading="lazy" width="192" height="208"><h3>检查</h3></button>
       </div>
+      <details class="faq"><summary>查看十六个朝向</summary><img src="assets/pet/directions.png" alt="摩尼十六个朝向对照" loading="lazy" style="width:100%;image-rendering:pixelated"></details>
     </div>
   </section>
 

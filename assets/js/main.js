@@ -725,12 +725,7 @@
   bindDownload();
 
   /* ---------- 宠物状态轮播 ---------- */
-  var STATES = [
-    { key: 'idle',  chip: '摩尼正在待命' },
-    { key: 'work',  chip: '摩尼正在干活' },
-    { key: 'cry',   chip: '摩尼出问题了' },
-    { key: 'sleep', chip: '摩尼睡着了' }
-  ];
+  var STATES = [{"key": "idle", "chip": "摩尼：待机"}, {"key": "running-right", "chip": "摩尼：向右跑"}, {"key": "running-left", "chip": "摩尼：向左跑"}, {"key": "waving", "chip": "摩尼：挥爪"}, {"key": "jumping", "chip": "摩尼：跳跃"}, {"key": "failed", "chip": "摩尼：出错"}, {"key": "waiting", "chip": "摩尼：等待"}, {"key": "running", "chip": "摩尼：工作"}, {"key": "review", "chip": "摩尼：检查"}];
   var petImg = document.getElementById('heroPet');
   var chipText = document.getElementById('heroChip');
   var cards = Array.prototype.slice.call(document.querySelectorAll('.pet-card-sm'));

@@ -35,6 +35,7 @@ def main():
                 "size": a.get("size"),
                 "downloads": a.get("download_count", 0),
                 "url": a.get("browser_download_url"),
+                "digest": a.get("digest"),
             })
         slim.append({
             "tag": rel.get("tag_name"),

@@ -201,7 +201,7 @@
   var SNAPSHOT_URL = 'releases.json';
   var MIRROR_TIMEOUT = 9000;
   // 加速前缀：挂在 https://github.com/... 原地址前面。
-  // 顺序 = 优先尝试顺序；实测可达且最快的会排到最前，并接管「主下载按钮」。
+  // 顺序 = 优先尝试顺序；先显示收到响应的线路；响应不等于下载成功。
   // 挂了自己在数组里加一行 / 删一行，格式：{ name, prefix }
   var MIRRORS = [
     { name: 'cdn.gh-proxy.org', label: '线路 A', prefix: 'https://cdn.gh-proxy.org/' },
@@ -214,12 +214,14 @@
 
   var relState = { data: null, source: 'none', latest: null };
 
-  // 速度分级：比裸毫秒数好读，也避免把抖动当成精确排名
-  function tier(ms) {
-    if (ms < 400) return '很快';
-    if (ms < 1500) return '可用';
-    if (ms < 4000) return '偏慢';
-    return '很慢';
+  function sha256FromDigest(value) {
+    var match = /^sha256:([0-9a-f]{64})$/i.exec(value || '');
+    return match ? match[1].toLowerCase() : '';
+  }
+
+  function isOfficialAsset(url) {
+    return typeof url === 'string' &&
+      /^https:\/\/github\.com\/LK-BLOG\/MollyPaw\/releases\/download\/[^/?#]+\/[^/?#]+$/i.test(url);
   }
 
   function fmtSize(bytes) {
@@ -245,9 +247,9 @@
     if (!rel) return null;
     var list = rel.assets || [];
     for (var i = 0; i < list.length; i++) {
-      if (/\.exe$/i.test(list[i].name || '')) return list[i];
+      if (/\.exe$/i.test(list[i].name || '') && isOfficialAsset(list[i].url)) return list[i];
     }
-    return list[0] || null;
+    return null;
   }
 
   function normalize(raw) {
@@ -262,7 +264,7 @@
           url: r.html_url,
           notes: (r.body || '').trim(),
           assets: (r.assets || []).map(function (a) {
-            return { name: a.name, size: a.size, downloads: a.download_count, url: a.browser_download_url };
+            return { name: a.name, size: a.size, downloads: a.download_count, url: a.browser_download_url, digest: a.digest };
           })
         };
       });
@@ -286,7 +288,7 @@
       setVer('size', asset ? fmtSize(asset.size) : '');
       setVer('assets', asset ? asset.name : '');
     } else {
-      setVer('name', 'MollyPaw 0.0.0.2.2');
+      setVer('name', '暂未取得版本');
       setVer('date', '');
       setVer('size', '');
     }
@@ -295,7 +297,7 @@
     var rawUrl = null;
     if (latest) {
       var a = mainAsset(latest);
-      rawUrl = (a && a.url) || (latest.url ? latest.url : null);
+      rawUrl = a ? a.url : null;
     }
     // 拿不到就用 releases/latest 这种「页面地址」兜底。
     // 这地址不是文件，不能拼镜像（拼出来是垃圾链接），所以标记一下。
@@ -327,15 +329,17 @@
       }
     }
 
-    // SHA256 一行（快照里没存就提示）
+    var checksumAsset = mainAsset(latest);
+    var checksum = checksumAsset ? sha256FromDigest(checksumAsset.digest) : '';
     var sumLine = document.getElementById('sumLine');
-    if (sumLine) {
-      sumLine.textContent = latest && latest.sha256
-        ? latest.sha256
-        : '（Release 未提供 SHA256，可自行核对下载大小 ' + (latest && mainAsset(latest) ? fmtSize(mainAsset(latest).size) : '未知') + '）';
-    }
+    if (sumLine) sumLine.textContent = checksum || '此版本暂无可用的官方 SHA-256；文件大小不能代替校验。';
     var sumBtn = document.getElementById('sumCopyBtn');
-    if (sumBtn) sumBtn.dataset.copy = latest && latest.sha256 ? latest.sha256 : '';
+    if (sumBtn) {
+      sumBtn.dataset.copy = checksum;
+      sumBtn.disabled = !checksum;
+    }
+    var direct = document.getElementById('officialFallback');
+    if (direct) direct.href = relState.rawUrl;
 
     renderMirrors(rawUrl);
     renderReleases(list);
@@ -401,7 +405,7 @@
     });
   }
 
-  var probeState = { pending: 0, results: {}, best: null, done: false };
+  var probeState = { generation: 0, pending: 0, results: {}, best: null, done: false };
 
   /* ---- 镜像列表 ---- */
   var mirrorRendered = false;
@@ -411,6 +415,11 @@
     // 必须是「文件地址」才能拼镜像。releases/latest 这种页面地址拼出来是垃圾链接。
     var usable = relState.isFileUrl && /^https:\/\/github\.com\/.+\/releases\/download\//.test(rawUrl);
     if (!usable) {
+      probeState.generation++;
+      probeState.best = null;
+      probeState.done = false;
+      mirrorRendered = false;
+      setVer('route', '尚无 Windows 安装包地址，可打开 GitHub 发布页查看。');
       box.innerHTML = '<p class="mirror-loading">没拿到下载文件地址，镜像拼不出来。' +
         '稍后点上面的「重新获取」，或者去 <a href="https://github.com/' + REPO + '/releases" target="_blank" rel="noopener">Release 页</a> 自己找。</p>';
       return;
@@ -435,8 +444,6 @@
         a.textContent = '下载';
         a.target = '_blank';
         a.rel = 'noopener';
-        a.setAttribute('aria-disabled', 'true');
-        a.classList.add('is-disabled');
 
         var status = document.createElement('span');
         status.className = 'mirror-status wait';
@@ -465,43 +472,16 @@
       m.ms = undefined;
       m._link.href = m.prefix + rawUrl;
       m._link.textContent = '下载';
-      m._link.classList.add('is-disabled');
-      m._link.setAttribute('aria-disabled', 'true');
       m._status.className = 'mirror-status wait';
       m._status.textContent = '待测速';
       m._row.classList.remove('best');
     });
+    var generation = ++probeState.generation;
+    probeState.pending = MIRRORS.length;
+    setVer('route', '正在探测第三方镜像响应；可直接手动选线路。');
     updatePrimaryDownload();
-    scheduleProbe(rawUrl, true);
-  }
-
-  var probeScheduled = false;
-  // 主下载按钮在首屏，所以不能等镜像区滚进视口才测速 —— 直接排一次，稍微错开避免同时打 6 个请求
-  function scheduleProbe(rawUrl, force) {
-    if (probeScheduled && !force) return;
-    if (probeScheduled && force) { runProbes(rawUrl); return; }
-    probeScheduled = true;
-    var start = function () { runProbes(rawUrl); };
-    if (window.requestIdleCallback) {
-      window.requestIdleCallback(start, { timeout: 2500 });
-    } else {
-      setTimeout(start, 1200);
-    }
-  }
-
-  function runProbes(rawUrl) {
-    probeState.pending = 0;
-    probeState.results = {};
-    probeState.best = null;
-    probeState.done = false;
-    updatePrimaryDownload();   // 按钮立刻回到「正在挑线路…」的锁定态
     MIRRORS.forEach(function (m, i) {
-      setTimeout(function () {
-        m._status.className = 'mirror-status wait';
-        m._status.textContent = '测速中…';
-        probeState.pending++;
-        probe(m, rawUrl);
-      }, i * 120);
+      setTimeout(function () { probe(m, rawUrl, generation); }, i * 120);
     });
   }
 
@@ -519,66 +499,39 @@
     rows.forEach(function (r) { box.appendChild(r); });
   }
 
-  function probe(m, rawUrl, attempt) {
-    attempt = attempt || 1;
+  function probe(m, rawUrl, generation) {
+    if (generation !== probeState.generation) return;
     var started = Date.now();
     var done = false;
-    var ctrl = null;
-    var url = m.prefix + rawUrl;
-    m._status.className = 'mirror-status wait';
-    m._status.textContent = attempt > 1 ? '重试中…' : '测速中…';
-
-    var finish = function (ok, ms, note) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    m._status.textContent = '探测中…';
+    function finish(ok) {
       if (done) return;
       done = true;
-      // 失败允许重试一次：这些公益节点抖动很厉害，一次超时不代表挂了
-      if (!ok && attempt < 2) {
-        setTimeout(function () { probe(m, rawUrl, attempt + 1); }, 400);
-        return;
-      }
-      probeState.pending--;
+      clearTimeout(timer);
+      if (generation !== probeState.generation) return;
+      var ms = Date.now() - started;
       probeState.results[m.name] = ok ? ms : Infinity;
       m.ms = ok ? ms : Infinity;
-      if (ok) {
-        m._row.classList.add('best');
-        m._status.className = 'mirror-status ok';
-        m._status.textContent = tier(ms) + ' · ' + ms + 'ms';
-        // 这个节点测通了才解锁它自己的下载按钮
-        if (m._link) {
-          m._link.classList.remove('is-disabled');
-          m._link.removeAttribute('aria-disabled');
-        }
-      } else {
-        m._row.classList.remove('best');
-        m._status.className = 'mirror-status bad';
-        m._status.textContent = '连不上';
-      }
-      if (probeState.pending <= 0) onAllProbed();
-    };
-
-    var timer = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} finish(false); }, MIRROR_TIMEOUT);
-
-    // no-cors 模式下 Range 头会被浏览器静默丢弃，等于在后台下整个文件。
-    // 所以在「拿到响应头」的瞬间立刻 abort，只保留首包耗时，不浪费流量。
-    ctrl = ('AbortController' in window) ? new AbortController() : null;
-    try {
-      fetch(url, {
-        method: 'GET',
-        mode: 'no-cors',
-        cache: 'no-store',
-        signal: ctrl ? ctrl.signal : undefined
-      })
-        .then(function () {
-          var ms = Date.now() - started;
-          if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-          clearTimeout(timer);
-          finish(true, ms);
-        })
-        .catch(function () { clearTimeout(timer); finish(false); });
-    } catch (e) {
-      clearTimeout(timer);
-      finish(false);
+      m._status.className = 'mirror-status ' + (ok ? 'ok' : 'bad');
+      m._status.textContent = ok ? '已响应 · ' + ms + ' ms' : '未确认，可手动试';
+      if (--probeState.pending === 0) onAllProbed();
     }
+
+    var timer = setTimeout(function () {
+      if (ctrl) ctrl.abort();
+      finish(false);
+    }, MIRROR_TIMEOUT);
+
+    // HEAD 不下载安装包。跨域 opaque 响应只能确认收到响应，读不到 HTTP 状态或内容。
+    fetch(m.prefix + rawUrl, {
+      method: 'HEAD',
+      mode: 'no-cors',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (response) {
+      finish(response.type === 'opaque' || response.ok);
+    }).catch(function () { finish(false); });
   }
 
   function onAllProbed() {
@@ -586,72 +539,25 @@
     reorderMirrors();
     var best = null;
     MIRRORS.forEach(function (m) {
-      if (m.ms !== undefined && m.ms !== Infinity && (!best || m.ms < best.ms)) best = m;
+      if (Number.isFinite(m.ms) && (!best || m.ms < best.ms)) best = m;
     });
     probeState.best = best;
+    if (best) best._row.classList.add('best');
     updatePrimaryDownload();
-    var route = document.querySelector('[data-ver="route"]');
-    if (route) {
-      if (best) {
-        route.textContent = '已自动选择最快节点：' + best.name + '（' + best.ms + 'ms）。按钮点下去就是它。';
-      } else {
-        route.textContent = '这次测速都没通（这些公益节点经常抽风）。主按钮还是指向 ' + MIRRORS[0].name +
-          '，多试几次，或者手动点下面的节点。';
-      }
-    }
-  }
-
-  // 把主下载按钮切到「锁定」状态，并写明原因
-  function lockPrimaryDownload(reason) {
-    document.querySelectorAll('.js-download[data-dl="primary"]').forEach(function (el) {
-      el.setAttribute('href', '#download');
-      el.classList.add('is-disabled');
-      el.setAttribute('aria-disabled', 'true');
-      var note = el.querySelector('.dl-via');
-      if (!note) {
-        note = document.createElement('em');
-        note.className = 'dl-via';
-        el.appendChild(note);
-      }
-      note.textContent = reason;
-      note.classList.add('weak');
-    });
+    setVer('route', best
+      ? '优先：' + best.label + '（第三方镜像，按响应时间推荐）。下载后请核对 SHA-256。'
+      : '没有确认到镜像响应。可以手动试 B、C 等线路，或选择 GitHub 官方备用。');
   }
 
   function updatePrimaryDownload() {
-    var raw = relState.rawUrl;
-
-    // 第 1 道闸：没拿到真实文件地址 → 锁死。
-    // 否则小白会被丢进 GitHub 的英文 Release 页面，或者点到一个拼坏的链接。
-    if (!raw || !relState.isFileUrl) {
-      lockPrimaryDownload(relState.source === 'none' ? '版本没取到，往下滚手动下载' : '正在获取版本…');
-      return;
-    }
-
-    // 第 2 道闸：地址有了，但线路还没挑完 → 照样锁死。
-    // 挑线路期间解锁按钮 = 让用户用一条没验证过的线路，点了可能半天不动。
-    if (!probeState.done) {
-      lockPrimaryDownload('正在挑最快的线路…');
-      return;
-    }
-
-    // 两道闸都过了，才选线路并解锁
-    var isGithub = /^https:\/\/github\.com\//.test(raw);
-    var prefix, noteText;
-    if (probeState.best) {
-      prefix = probeState.best.prefix;
-      noteText = '已自动选好线路';
-    } else {
-      // 所有节点都没测通。这时指向默认节点，并如实说明；
-      // 绝不回 GitHub —— 国内那个才是真连不上的。
-      prefix = MIRRORS[0].prefix;
-      noteText = '线路不太好，下载慢就换下面的';
-    }
-    var chosen = (prefix && isGithub) ? (prefix + raw) : raw;
+    var best = probeState.done && probeState.best;
+    var mirror = relState.isFileUrl && best;
+    var href = mirror ? best.prefix + relState.rawUrl : '#mirror-options';
+    var noteText = mirror ? best.label + ' · 第三方镜像' : '选择下载线路';
     document.querySelectorAll('.js-download[data-dl="primary"]').forEach(function (el) {
-      el.setAttribute('href', chosen);
+      el.setAttribute('href', href);
       el.setAttribute('rel', 'noopener');
-      el.setAttribute('data-via', prefix ? 'mirror' : 'github');
+      el.setAttribute('data-via', mirror ? 'mirror' : 'manual');
       el.classList.remove('is-disabled');
       el.removeAttribute('aria-disabled');
       var note = el.querySelector('.dl-via');
@@ -661,9 +567,8 @@
         el.appendChild(note);
       }
       note.textContent = noteText;
-      note.classList.toggle('weak', !probeState.best);
+      note.classList.toggle('weak', !mirror);
     });
-    // 注意：这里不解锁镜像列表的按钮。每个节点要等自己测通了才解锁（见 probe 里）。
   }
 
   /* ---- 数据加载：实时 API → 本地快照 ---- */
